@@ -20,6 +20,12 @@ AI-DLC（[awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows)�
 | `home/aidlc-personal/` | `~/aidlc-personal` のリンク先。くわしくは[中の README](home/aidlc-personal/README.md) |
 | `home/claude-hooks/` | `~/.claude/hooks/` に置くフックのリンク先 |
 
+## 学びと PBT を残すか
+
+既定では、学びも PBT も対象リポジトリに残さない。`git config aidlc-personal.keepLearnings true` と
+`git config aidlc-personal.keepPbt true` で、対象リポジトリごとに残すように変えられる。
+くわしくは[中の README](home/aidlc-personal/README.md#学びと-pbt-を対象リポジトリに残す設定)。
+
 ## 直すとき
 
 `~/aidlc-personal` と自作のフックは、このリポジトリへのシンボリックリンク。ファイルを直すと、すぐ動作に反映される。

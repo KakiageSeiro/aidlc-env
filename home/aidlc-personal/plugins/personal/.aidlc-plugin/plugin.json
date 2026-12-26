@@ -1,7 +1,7 @@
 {
   "name": "personal",
-  "version": "0.3.0",
-  "description": "個人用の AI-DLC 拡張: Scala / sbt の書式チェック（scalafmt）と、理解をあきらめない開発フロー（rikai）、コード生成後の独立レビュー、作業中だけ使う PBT を各段階に差し込む",
+  "version": "0.4.0",
+  "description": "個人用の AI-DLC 拡張: Scala / sbt の書式チェック（scalafmt）と、理解をあきらめない開発フロー（rikai）、コード生成後の独立レビュー、PBT（既定では作業中だけ使う）を各段階に差し込む",
   "author": { "name": "personal" },
   "dependencies": ["core"],
   "aidlc": {

@@ -69,7 +69,7 @@ def worktree(wt):
         "construction/functional-design.md": ["Step 2a (personal)", "Step 4a (personal)", "Step 4b (personal)"],
         "construction/code-generation.md": ["Step 2a (personal)", "Step 2b (personal)", "Step 3a (personal)",
                                             "Step 4a (personal)", "Step 4b (personal)"],
-        "construction/build-and-test.md": ["Step 10a (personal)"],
+        "construction/build-and-test.md": ["Step 10a (personal)", "Step 10b (personal)"],
     }
     for name, heads in want.items():
         p = stages / name
@@ -77,8 +77,20 @@ def worktree(wt):
         lack = [h for h in heads if not re.search("^### " + re.escape(h), text, re.M)]
         row(not lack, f"差し込み {name}", "無い: " + ", ".join(lack) if lack else f"{len(heads)} か所")
     row((wt / "aidlc/spaces/default/memory/project.md").is_file(), "学びのファイル（project.md）")
-    code, st = out("git", "status", "--short", cwd=str(wt))
-    row(code == 0 and not st, "git status に何も出ない", st.replace("\n", " / ")[:300])
+    space = "aidlc/spaces/default"
+    keep = {}
+    for key, name in (("keepLearnings", "学び"), ("keepPbt", "PBT")):
+        code, v = out("git", "config", "--type=bool", "--get", f"aidlc-personal.{key}", cwd=str(wt))
+        row(code in (0, 1), f"設定 aidlc-personal.{key}", v if code > 1 else f"{name}を対象リポジトリに{'残す' if v == 'true' else '残さない'}")
+        keep[key] = v == "true"
+    # 残す設定のものは git に見えてよい
+    hide = [f":(exclude){space}"] if any(keep.values()) else []
+    code, st = out("git", "status", "--short", "-uall", "--", ".", *hide, cwd=str(wt))
+    row(code == 0 and not st, "git status に、隠すべきファイルが出ない", st.replace("\n", " / ")[:300])
+    for key, path in (("keepLearnings", f"{space}/memory/project.md"), ("keepPbt", f"{space}/pbt/log.md")):
+        code, _ = out("git", "check-ignore", "-q", "--no-index", path, cwd=str(wt))
+        row((code == 1) == keep[key], f"設定が反映されている（{path}）",
+            "" if (code == 1) == keep[key] else "設定を変えたあと setup.sh を流していない")
 
 
 machine()

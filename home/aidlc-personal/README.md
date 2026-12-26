@@ -11,7 +11,8 @@
 | `plugins/personal/dist/claude/` | ビルドしたもの（`setup.sh` が毎回作り直す。Claude Code のマーケットプレイス `personal` としても登録済み） | — |
 | `space/memory/project.md` | 作業で残した学び | `aidlc/spaces/default/memory/` へコピー |
 | `space/codekb/` | リポジトリごとのコード知識 | `aidlc/spaces/default/codekb/` へコピー |
-| `pbt/` | 作業中だけ使う PBT の手順（`guide.md`）、テストを書かせる依頼文のひな形、sbt のクラスの場所の変換。`log.md` は使う・使わないの判断と結果の記録（最初の判断のときに作られる） | プラグインの手順がここを直接読む |
+| `keep.sh` | 学びと PBT を対象リポジトリに残すかの設定を読む。`setup.sh` と `save.sh` が使う | — |
+| `pbt/` | PBT の手順（`guide.md`）、テストを書かせる依頼文のひな形、sbt のクラスの場所の変換。`log.md` は使う・使わないの判断と結果の記録（最初の判断のときに作られる） | プラグインの手順がここを直接読む |
 | `merge_memory.py` | `project.md` を 3 つの版で比べて取り込む。`setup.sh` と `save.sh` が呼ぶ | — |
 | `.base/` | ワークツリーごとの、始めたときの `project.md`（起点） | — |
 | `pending/` | 自動で取り込めなかった学び。無ければフォルダは空か、まだ無い | `save.sh --retry` |
@@ -30,13 +31,40 @@
 | 同上 | Step 5 の前 | PBT を使うかを決め、使わない理由も見せる。性質を自然言語で書いて人に確認する。6_share は頼まれたときだけ |
 | `contributions/construction/code-generation.md` | Step 3 の前（計画の承認の前） | 機能設計を飛ばした作業では、ここで PBT の判断と性質の確認をする。計画を rikai 1_plan の PFD で見せる。3_learn へ寄り道 |
 | 同上 | Step 4 の前（計画の承認の後） | 確認済みの性質を、実装を見られない AI（ツールなしの `claude -p`）がテストにする |
-| 同上 | Step 4 の後（まとめと AI-DLC のレビューの前） | PBT をリポジトリの外から流し、わざと壊した版で失敗するかも見る。そのあと、計画を知らないエージェント 1 人の独立レビュー。不要なコード、コメント、代替値、テスト、頼まれていない変更を見て、確かめた指摘だけ直す（直しは最大 2 回） |
-| `contributions/construction/build-and-test.md` | Step 11 の前 | 4_review と 5_followup を案内する（どちらも人が打つコマンド） |
+| 同上 | Step 4 の後（まとめと AI-DLC のレビューの前） | PBT をリポジトリの外から流し、わざと壊した版で失敗するかも見る。残す設定なら、対象リポジトリにテストを足す。そのあと、計画を知らないエージェント 1 人の独立レビュー。不要なコード、コメント、代替値、テスト、頼まれていない変更を見て、確かめた指摘だけ直す（直しは最大 2 回） |
+| `contributions/construction/build-and-test.md` | Step 11 の前 | 4_review と 5_followup を案内する（どちらも人が打つコマンド）。残す設定なら、コミットするものも案内する |
 
 `pbt/` の手順だけを直すときは、版を上げたり `setup.sh` を流したりしなくてよい（次に使うときに読まれる）。
 
 プラグインを直すときは `plugins/personal/` を直し、`.aidlc-plugin/plugin.json` の `version` を上げてから
 `setup.sh` を流す（Claude Code はプラグインを版ごとにコピーして読むため）。
+
+## 学びと PBT を対象リポジトリに残す設定
+
+既定では、どちらも対象リポジトリに残さない。残したいときは、対象リポジトリの中で次を流す。
+
+```bash
+git config aidlc-personal.keepLearnings true   # 学び（project.md）とコード知識（codekb）
+git config aidlc-personal.keepPbt true         # PBT のテストと、判断・結果の記録
+```
+
+- 対象リポジトリの**全ワークツリー**に効く。設定はコミットされないので、PC ごとに入れる。
+  `--global` を付けると、すべての対象リポジトリの既定になる（リポジトリごとの設定が優先）。
+- これから作るワークツリーには、そのまま効く。もうあるワークツリーでは、外のターミナルで `setup.sh` を流し直す。
+- 今の値は `check.py <ワークツリー>` で見られる。戻すときは `git config --unset aidlc-personal.keepLearnings` のようにする。
+
+| 設定 | 残さない（既定） | 残す |
+|---|---|---|
+| `keepLearnings` | `~/aidlc-personal/space/` に控え、ワークツリーごとに出し入れする | `aidlc/spaces/default/` の `memory/project.md` と `codekb/` が git に見える。リポジトリの版が正本になり、控えとは出し入れしない |
+| `keepPbt` | テストは作業の終わりに消す。記録は `~/aidlc-personal/pbt/log.md` | テストを対象リポジトリのテストに足す（ScalaCheck の依存が要る）。記録は `aidlc/spaces/default/pbt/log.md` |
+
+残すときに気をつけること:
+
+- **コミットと push は人がする。** しないままワークツリーを消すと、リポジトリには残らない。`save.sh` が写しを
+  `.history/<日時>/` に取り、次の `setup.sh` が知らせる。
+- 初めて `keepLearnings` を有効にしたワークツリーには、今までの控えが出発点として入る。控えはすべての対象リポジトリで
+  共通なので、**ほかのリポジトリの学びが混ざっていないか、コミットの前に見る**。
+- 学びをコミットしたあとで設定を戻しても、コミット済みのものは残る。やめるなら `git rm --cached` で外す。
 
 ## 新しいワークツリーで始める
 
