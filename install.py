@@ -27,8 +27,8 @@ VERSIONS = json.loads((KIT / "versions.json").read_text(encoding="utf-8"))
 APPLY = "--apply" in sys.argv[1:]
 
 # (フックの時点, matcher, 命令)
+# bash-guard.sh は置くだけで登録しない（使い方は PROMPT.md の手順 4）
 HOOKS = [
-    ("PreToolUse", "Bash", "~/.claude/hooks/bash-guard.sh"),
     ("PostToolUse", "AskUserQuestion", "~/.claude/hooks/decision-log.sh askuser"),
     ("Stop", None, "~/.claude/hooks/decision-log.sh rikai-sync"),
     ("SessionStart", "compact", "~/.claude/hooks/compact-japanese-reminder.sh"),
