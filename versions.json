@@ -1,0 +1,18 @@
+{
+  "aidlc": "2.12.0",
+  "rikai": {
+    "repo": "https://github.com/KakiageSeiro/rikai_wo_akiramenai_set.git",
+    "commit": "d596af75fad27aa520a23971474d6d0617a2fdb8",
+    "version": "0.4.0"
+  },
+  "yomiyasu": {
+    "repo": "nanaism/yomiyasu",
+    "commit": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
+    "version": "3.4.1"
+  },
+  "personal": "0.3.0",
+  "tested_with": {
+    "claude": "2.1.358",
+    "orca": "1.4.322"
+  }
+}

@@ -1,0 +1,13 @@
+# 作業でたまるもの。対象リポジトリのコードの情報を含むので、コミットしない
+/home/aidlc-personal/space/
+/home/aidlc-personal/.base/
+/home/aidlc-personal/.history/
+/home/aidlc-personal/pending/
+/home/aidlc-personal/pbt/log.md
+/home/aidlc-personal/.lock
+
+# setup.sh が作り直すもの
+/home/aidlc-personal/plugins/personal/dist/
+
+__pycache__/
+.DS_Store
